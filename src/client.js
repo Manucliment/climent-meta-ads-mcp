@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
-import { META_GRAPH_API_BASE } from "./constants.js";
-import { assertCredentials } from "./config.js";
+import { META_GRAPH_API_HOST } from "./constants.js";
+import { assertCredentials, resolveApiVersion } from "./config.js";
 import { UserFacingError } from "./errors.js";
 
 // READ-ONLY BY CONSTRUCTION. The only HTTP method in this client is GET, hard-coded below.
@@ -39,8 +39,9 @@ export class MetaAdsClient {
    * @param {Record<string, unknown>} [params]
    */
   async get(path, params = {}) {
+    const version = resolveApiVersion(this.config);
     assertCredentials(this.config);
-    const url = new URL(`${META_GRAPH_API_BASE}${path}`);
+    const url = new URL(`${META_GRAPH_API_HOST}/${version}${path}`);
     for (const [key, value] of Object.entries(params)) {
       if (value === undefined || value === null) continue;
       url.searchParams.set(key, typeof value === "object" ? JSON.stringify(value) : String(value));

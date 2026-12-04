@@ -7,7 +7,7 @@ export const FAKE_TOKEN = "EAAFakeTokenForTestsOnly0000000000000000";
 export const FAKE_APP_SECRET = "fake-app-secret-for-tests-0000";
 export const FAKE_ENV = Object.freeze({ META_ACCESS_TOKEN: FAKE_TOKEN });
 
-export const BASE = "https://graph.facebook.com/v27.0";
+export const BASE = "https://graph.facebook.com/v25.0";
 
 /**
  * A fetch double that answers by path (without query string). Every call is recorded with its
@@ -27,8 +27,9 @@ export function mockFetch(routes = {}) {
         params[k] = v;
       }
     }
-    const path = url.pathname.replace(/^\/v27\.0/, "");
-    calls.push({ url: String(input), path, method: init.method ?? "GET", headers: init.headers ?? {}, params });
+    const version = (/^\/(v\d+\.\d)\//.exec(url.pathname) ?? [])[1];
+    const path = url.pathname.replace(/^\/v\d+\.\d/, "");
+    calls.push({ url: String(input), version, path, method: init.method ?? "GET", headers: init.headers ?? {}, params });
     const route = routes[path];
     let reply;
     if (typeof route === "function") reply = route(params);

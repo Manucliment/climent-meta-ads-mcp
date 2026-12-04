@@ -59,6 +59,31 @@ test("appsecret_proof is sent when META_APP_SECRET is set", async () => {
   assert.equal(mock.calls[0].params.appsecret_proof, expected);
 });
 
+test("default Graph API version is v25.0; META_GRAPH_API_VERSION opts in to another one", async () => {
+  const mock = mockFetch({ "/me/adaccounts": { data: [] } });
+  const { client } = await connect({ fetch: mock.fetch });
+  await callJson(client, "meta_list_accounts", {});
+  assert.ok(mock.calls[0].url.startsWith("https://graph.facebook.com/v25.0/me/adaccounts?"), mock.calls[0].url);
+
+  const mock27 = mockFetch({ "/me/adaccounts": { data: [] } });
+  const c27 = await connect({ fetch: mock27.fetch, env: { ...FAKE_ENV, META_GRAPH_API_VERSION: "v27.0" } });
+  const res = await callJson(c27.client, "meta_list_accounts", {});
+  assert.equal(res.isError, false, res.text);
+  assert.equal(mock27.calls[0].version, "v27.0");
+  assert.ok(mock27.calls[0].url.startsWith("https://graph.facebook.com/v27.0/me/adaccounts?"));
+});
+
+test("an invalid META_GRAPH_API_VERSION is a clear config error, before any network call", async () => {
+  for (const bad of ["v27", "27.0", "v27.0.1", "V27.0", "v27.0/me", "latest"]) {
+    const mock = mockFetch();
+    const { client } = await connect({ fetch: mock.fetch, env: { ...FAKE_ENV, META_GRAPH_API_VERSION: bad } });
+    const res = await callJson(client, "meta_list_accounts", {});
+    assert.equal(res.isError, true, bad);
+    assert.match(res.text, /Error \(config\): META_GRAPH_API_VERSION must look like v25\.0 or v27\.0/, bad);
+    assert.equal(mock.calls.length, 0, bad);
+  }
+});
+
 test("meta_list_accounts maps accounts and the truncated flag", async () => {
   const mock = mockFetch({
     "/me/adaccounts": (p) => ({ body: { data: [ACCOUNT, { ...ACCOUNT, id: "act_2", account_status: 2 }], paging: { next: "https://graph.facebook.com/next" } } }),

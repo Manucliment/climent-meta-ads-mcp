@@ -1,12 +1,30 @@
+import { API_VERSION_ENV, DEFAULT_META_GRAPH_API_VERSION } from "./constants.js";
 import { UserFacingError } from "./errors.js";
 
 /** Environment variables read by this server. Nothing else is read: no files, no keychains. */
 export const ENV_VARS = {
   accessToken: "META_ACCESS_TOKEN",
   appSecret: "META_APP_SECRET",
+  apiVersion: API_VERSION_ENV,
 };
 
-/** @typedef {{ accessToken?: string, appSecret?: string }} MetaConfig */
+/** @typedef {{ accessToken?: string, appSecret?: string, apiVersion?: string }} MetaConfig */
+
+/**
+ * The Graph API version to call: META_GRAPH_API_VERSION if set (format v<major>.<minor>, e.g. v27.0),
+ * else the default.
+ * @param {MetaConfig} cfg
+ */
+export function resolveApiVersion(cfg) {
+  if (cfg.apiVersion === undefined) return DEFAULT_META_GRAPH_API_VERSION;
+  if (!/^v\d+\.\d$/.test(cfg.apiVersion)) {
+    throw new UserFacingError(`${API_VERSION_ENV} must look like v25.0 or v27.0 (got "${cfg.apiVersion.slice(0, 20)}").`, {
+      kind: "config",
+      hint: `Use the full version with its ".0", or unset it to use the default ${DEFAULT_META_GRAPH_API_VERSION}.`,
+    });
+  }
+  return cfg.apiVersion;
+}
 
 /** @param {Record<string, string | undefined>} env @returns {MetaConfig} */
 export function readConfig(env) {

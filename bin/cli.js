@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { META_GRAPH_API_VERSION, PACKAGE_NAME, PACKAGE_VERSION } from "../src/constants.js";
+import { readConfig, resolveApiVersion } from "../src/config.js";
+import { DEFAULT_META_GRAPH_API_VERSION, PACKAGE_NAME, PACKAGE_VERSION } from "../src/constants.js";
 import { startHttpServer } from "../src/http.js";
 import { redact } from "../src/redact.js";
 import { createServer } from "../src/server.js";
@@ -8,7 +9,7 @@ import { createServer } from "../src/server.js";
 // stdout belongs to the MCP protocol in stdio mode: everything human-readable goes to stderr.
 const log = (/** @type {string} */ msg) => process.stderr.write(`[${PACKAGE_NAME}] ${msg}\n`);
 
-const HELP = `${PACKAGE_NAME} ${PACKAGE_VERSION} (Meta Marketing API ${META_GRAPH_API_VERSION}), read-only MCP server
+const HELP = `${PACKAGE_NAME} ${PACKAGE_VERSION} (Meta Marketing API ${DEFAULT_META_GRAPH_API_VERSION} by default), read-only MCP server
 
 Usage:
   npx ${PACKAGE_NAME}          Run over stdio (for Claude Desktop, Claude Code, Cursor...)
@@ -17,8 +18,17 @@ Usage:
 Environment:
   META_ACCESS_TOKEN   system user token (or long-lived user token) with ads_read   (required)
   META_APP_SECRET     app secret, to sign calls with appsecret_proof               (optional)
+  META_GRAPH_API_VERSION   optional; default ${DEFAULT_META_GRAPH_API_VERSION}, e.g. v27.0 to opt in to a newer version
   MCP_HTTP_BEARER_TOKEN, MCP_HTTP_HOST (127.0.0.1), MCP_HTTP_PORT (3000)   HTTP mode only
 `;
+
+function describeVersion() {
+  try {
+    return resolveApiVersion(readConfig(process.env));
+  } catch (err) {
+    return `INVALID: ${err instanceof Error ? err.message : String(err)}`;
+  }
+}
 
 async function main() {
   const command = process.argv[2] ?? "stdio";
@@ -33,7 +43,7 @@ async function main() {
   if (command === "stdio") {
     const server = createServer({ env: process.env });
     await server.connect(new StdioServerTransport());
-    log(`ready on stdio (Meta Marketing API ${META_GRAPH_API_VERSION}, read-only)`);
+    log(`ready on stdio (Meta Marketing API ${describeVersion()}, read-only)`);
     return;
   }
   if (command === "http") {

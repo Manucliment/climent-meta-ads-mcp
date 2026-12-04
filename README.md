@@ -8,7 +8,7 @@ Ask Claude, Cursor or any MCP client about your campaigns, ad sets, ads and audi
 - Same tool vocabulary as its sibling `climent-google-ads-mcp` (`*_list_accounts`, `*_account_summary`, `*_campaigns`, `*_ads`...), with the same metric names (`spend`, `ctr`, `cpc`, `roas`).
 - Open source under Apache-2.0. No telemetry. We never receive your data.
 
-Marketing API version: **v27.0** (pinned in [`src/constants.js`](src/constants.js)).
+Marketing API version: **v25.0** by default, set in [`src/constants.js`](src/constants.js); newer versions (v26.0, v27.0) are one environment variable away. The default API version, the authentication (Authorization header plus `appsecret_proof`) and the fields this server asks for mirror an integration that has called the live Meta API every day in production (as of 2026-12-04).
 
 ---
 
@@ -59,6 +59,7 @@ Run `npx -y climent-meta-ads-mcp` as a stdio server with the environment variabl
 |---|---|---|
 | `META_ACCESS_TOKEN` | yes | A system user token (recommended) or a long-lived user token with `ads_read` |
 | `META_APP_SECRET` | no | Your app secret. If set, every call is signed with `appsecret_proof`. Required if your app has "Require App Secret" turned on |
+| `META_GRAPH_API_VERSION` | no | Graph API version to call, as `v<major>.<minor>` (default `v25.0`). Set `v27.0` to opt in to a newer version. Anything else is refused with a clear error |
 
 The token is sent in the `Authorization` header, never in a URL. The server reads only these variables: no `.env` files, keychains or files on disk.
 
@@ -166,8 +167,9 @@ Notes on Meta data, also returned inside the responses:
 
 - **Read-only.** It cannot pause ads, change budgets, edit audiences or create anything. Ask it and the model will tell you it can't, and how to do it in Ads Manager.
 - One token per server, so one set of ad accounts.
+- Defaults to Marketing API **v25.0**, not the newest, because that is the version proven in production with these exact requests. On 2026-12-04 Meta's [Marketing API changelog](https://developers.facebook.com/docs/marketing-api/marketing-api-changelog) lists v25.0 as available until **23 February 2027** (the Graph API changelog says TBD). Set `META_GRAPH_API_VERSION=v27.0` before then; the next release will move the default.
 - Large accounts: lists return one page (up to `max_rows`) and say when they are truncated. Very long date ranges on big accounts can hit Meta's "reduce the amount of data" error; shorten the range.
-- No live API call was made while building v0.1: the test suite mocks every request. Please report anything that behaves differently against the real API.
+- This package's own test suite mocks every request; it has not itself been run against the live API. The default API version, the authentication (Authorization header plus `appsecret_proof`) and the fields this server asks for mirror an integration that has called the live Meta API every day in production (as of 2026-12-04). Please report anything that behaves differently.
 
 ## Need more?
 

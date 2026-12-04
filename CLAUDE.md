@@ -5,11 +5,13 @@ Free, open-source, **read-only** MCP server for the Meta Marketing API. Sibling 
 
 ## Stack
 - Node >= 20, ESM, plain JavaScript with JSDoc. Runtime deps: `@modelcontextprotocol/sdk` 1.32.2 and `zod` 4.6.7, nothing else.
-- Graph / Marketing API **v27.0**, pinned in `src/constants.js` (latest on 2026-12-04, introduced 2026-11-04). REST via `fetch`.
+- Graph / Marketing API **v25.0** by default (`DEFAULT_META_GRAPH_API_VERSION` in `src/constants.js`), overridable with `META_GRAPH_API_VERSION` (format `v<major>.<minor>`, e.g. `v27.0`, validated in `src/config.js`). v26.0 and v27.0 exist. REST via `fetch`.
+- Why v25.0: the default version, the authentication (Authorization Bearer + appsecret_proof) and every requested field mirror an integration that has called the live API daily in production (as of 2026-12-04).
+- v25.0 availability, checked 2026-12-04: the Marketing API changelog says until 2027-02-23, the Graph API changelog says TBD. Move the default before 2027-02-23.
 - Runs on each user's machine with their own token: stdio via `npx`, or Streamable HTTP behind a bearer token.
 
 ## Commands
-- Tests: `npm test` (node:test, spec reporter). 36 tests; every request is a mocked `fetch`, no credentials needed.
+- Tests: `npm test` (node:test, spec reporter). 38 tests; every request is a mocked `fetch`, no credentials needed.
 - CLI: `node bin/cli.js --help` · `node bin/cli.js` (stdio) · `node bin/cli.js http` (needs `MCP_HTTP_BEARER_TOKEN`, 32+ chars).
 - Package contents: `npm pack --dry-run`.
 
@@ -20,8 +22,8 @@ Free, open-source, **read-only** MCP server for the Meta Marketing API. Sibling 
 - Breakdowns used: `age`, `gender`, `age,gender`, `country`, `region`, `publisher_platform`, `publisher_platform,platform_position`. `impression_device` is left out: since 2026-08-06 it must be enabled through the Insights Feature Settings API.
 
 ## Not verified
-- No live API call has been made. Response and error shapes follow the docs and are mocked in tests.
-- That the token in an `Authorization: Bearer` header behaves exactly like `access_token` in the URL on v27.0 (common Graph API practice, not measured here).
+- This package has not itself made a live API call. Response and error shapes follow the docs and are mocked in tests.
+- The Authorization Bearer header is proven on v25.0 by the production integration above; not measured on the opt-in versions (v26.0, v27.0).
 - Where Meta draws the "other people's ad accounts" line for accounts shared with a business as a partner (the README says so).
 
 ## Traps
