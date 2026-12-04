@@ -12,8 +12,8 @@ const log = (/** @type {string} */ msg) => process.stderr.write(`[${PACKAGE_NAME
 const HELP = `${PACKAGE_NAME} ${PACKAGE_VERSION} (Meta Marketing API ${DEFAULT_META_GRAPH_API_VERSION} by default), read-only MCP server
 
 Usage:
-  npx ${PACKAGE_NAME}          Run over stdio (for Claude Desktop, Claude Code, Cursor...)
-  npx ${PACKAGE_NAME} http     Run over Streamable HTTP (needs MCP_HTTP_BEARER_TOKEN)
+  npx -y github:Manucliment/${PACKAGE_NAME}       Run over stdio (for Claude Desktop, Claude Code, Cursor...)
+  npx -y github:Manucliment/${PACKAGE_NAME} http     Run over Streamable HTTP (needs MCP_HTTP_BEARER_TOKEN)
 
 Environment:
   META_ACCESS_TOKEN   system user token (or long-lived user token) with ads_read   (required)
