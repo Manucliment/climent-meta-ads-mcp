@@ -16,4 +16,4 @@
 
 ## Reporting a vulnerability
 
-Please do not open a public issue. Email **security@climentmedia.com** with a description and, if possible, steps to reproduce. We aim to answer within 5 business days.
+Please do not open a public issue. Report it privately through GitHub: open the repository's **Security** tab and choose **Report a vulnerability**. Include a description and, if possible, steps to reproduce. We aim to answer within 5 business days.
