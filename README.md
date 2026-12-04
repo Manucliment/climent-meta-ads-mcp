@@ -25,7 +25,7 @@ Edit `claude_desktop_config.json` (Settings > Developer > Edit Config):
   "mcpServers": {
     "meta-ads": {
       "command": "npx",
-      "args": ["-y", "climent-meta-ads-mcp"],
+      "args": ["-y", "github:Manucliment/climent-meta-ads-mcp"],
       "env": {
         "META_ACCESS_TOKEN": "your-system-user-token",
         "META_APP_SECRET": "your-app-secret"
@@ -35,12 +35,12 @@ Edit `claude_desktop_config.json` (Settings > Developer > Edit Config):
 }
 ```
 
-`META_APP_SECRET` is optional (see below). On Windows, if Claude Desktop cannot find `npx`, use `"command": "cmd"` and `"args": ["/c", "npx", "-y", "climent-meta-ads-mcp"]`.
+`META_APP_SECRET` is optional (see below). On Windows, if Claude Desktop cannot find `npx`, use `"command": "cmd"` and `"args": ["/c", "npx", "-y", "github:Manucliment/climent-meta-ads-mcp"]`.
 
 ### Claude Code
 
 ```bash
-claude mcp add meta-ads -e META_ACCESS_TOKEN=... -- npx -y climent-meta-ads-mcp
+claude mcp add meta-ads -e META_ACCESS_TOKEN=... -- npx -y github:Manucliment/climent-meta-ads-mcp
 ```
 
 To keep the token out of your shell history, put the block above in a project `.mcp.json` and reference an environment variable (`"META_ACCESS_TOKEN": "${META_ACCESS_TOKEN}"`).
@@ -51,7 +51,7 @@ To keep the token out of your shell history, put the block above in a project `.
 
 ### Any other MCP client
 
-Run `npx -y climent-meta-ads-mcp` as a stdio server with the environment variables below. Or run it over HTTP (next section).
+Run `npx -y github:Manucliment/climent-meta-ads-mcp` as a stdio server with the environment variables below. Or run it over HTTP (next section).
 
 ### Environment variables
 
@@ -72,7 +72,7 @@ For remote clients, or to share one server with a team, run the Streamable HTTP 
 ```bash
 export MCP_HTTP_BEARER_TOKEN="$(openssl rand -hex 32)"   # at least 32 characters
 export META_ACCESS_TOKEN=...
-npx -y climent-meta-ads-mcp http
+npx -y github:Manucliment/climent-meta-ads-mcp http
 # MCP endpoint: http://127.0.0.1:3000/mcp
 ```
 

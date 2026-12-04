@@ -2,6 +2,8 @@
 
 ## 0.1.0 - 2026-12-04
 
+- Install from GitHub: `npx -y github:Manucliment/climent-meta-ads-mcp` (not published on the npm registry).
+
 First release.
 
 - Read-only MCP server for the Meta Marketing API, over stdio (`npx climent-meta-ads-mcp`) or Streamable HTTP with a bearer token (`... http`).
