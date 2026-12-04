@@ -1,0 +1,47 @@
+{
+  "name": "climent-meta-ads-mcp",
+  "version": "0.1.0",
+  "description": "Free, open-source, read-only MCP server for the Meta (Facebook and Instagram) Marketing API. Runs on your machine with your own token. No telemetry.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "climent-meta-ads-mcp": "bin/cli.js"
+  },
+  "main": "src/server.js",
+  "exports": {
+    ".": "./src/server.js"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "README.md",
+    "LICENSE",
+    "SECURITY.md",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test --test-reporter=spec",
+    "start": "node bin/cli.js"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "meta-ads",
+    "facebook-ads",
+    "instagram-ads",
+    "marketing-api",
+    "claude",
+    "cursor",
+    "read-only",
+    "ppc"
+  ],
+  "author": "Climent Media",
+  "homepage": "https://climentmedia.com/?utm_source=github&utm_medium=readme&utm_campaign=climent-meta-ads-mcp",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  }
+}

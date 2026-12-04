@@ -1,0 +1,11 @@
+# Changelog
+
+## 0.1.0 - 2026-12-04
+
+First release.
+
+- Read-only MCP server for the Meta Marketing API v27.0, over stdio (`npx climent-meta-ads-mcp`) or Streamable HTTP with a bearer token (`... http`).
+- Tools: `meta_list_accounts`, `meta_account_summary`, `meta_campaigns`, `meta_ad_sets`, `meta_ads` (with creative text and thumbnail URL), `meta_insights_breakdown` (age, gender, age_gender, country, region, platform, placement).
+- Token in the Authorization header; optional `appsecret_proof` with `META_APP_SECRET`.
+- Budgets converted from Meta's minor units using the account currency.
+- Clear tool errors for a missing or expired token, permissions, appsecret_proof, rate limits and oversized requests. Secrets redacted from every error.

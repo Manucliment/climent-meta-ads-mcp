@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.*
+*.log
+logs/
+coverage/
+.nyc_output/
+*.tgz
+.DS_Store
+CLAUDE.local.md
