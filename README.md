@@ -3,29 +3,40 @@
 A free, open-source, **read-only** MCP server for the Meta Marketing API (Facebook and Instagram ads).
 Ask Claude, Cursor or any MCP client about your campaigns, ad sets, ads and audiences, using your own Meta token, on your own machine.
 
-- Node.js, runs with `npx`. No Python, no Docker.
+- Node.js, runs with `npx`. No Python, no Docker, no Git.
 - Read-only by construction: the only HTTP method in the code is `GET`. Meta writes with `POST` and `DELETE`; neither exists here.
 - Same tool vocabulary as its sibling `climent-google-ads-mcp` (`*_list_accounts`, `*_account_summary`, `*_campaigns`, `*_ads`...), with the same metric names (`spend`, `ctr`, `cpc`, `roas`).
 - Open source under Apache-2.0. No telemetry. We never receive your data.
 
-Marketing API version: **v25.0** by default, set in [`src/constants.js`](src/constants.js); newer versions (v26.0, v27.0) are one environment variable away. The default API version, the authentication (Authorization header plus `appsecret_proof`) and the fields this server asks for mirror an integration that has called the live Meta API every day in production (as of 2026-12-04).
+Marketing API version: **v26.0** by default, set in [`src/constants.js`](src/constants.js); v27.0 is one environment variable away. The default API version, the authentication (Authorization header plus `appsecret_proof`) and the fields this server asks for mirror an integration that calls the live Meta API every day in production (on v26.0 since 2026-12-09).
 
 ---
 
 ## Quickstart
 
-You need Node.js 20 or newer and one value: a Meta **access token** with the `ads_read` permission. If you do not have one yet, follow [Credentials](#credentials-step-by-step) first (about 10 minutes).
+You need two things on your computer, and one value:
+
+- **Node.js 20 or newer.** If you do not have it, install it from [nodejs.org](https://nodejs.org) (the LTS button). To check, run `node --version` in a terminal (PowerShell on Windows).
+- **No Git.** Every command below downloads the server straight from GitHub with this link, the source tarball of the `main` branch:
+
+  ```
+  https://codeload.github.com/Manucliment/climent-meta-ads-mcp/tar.gz/refs/heads/main
+  ```
+
+- A Meta **access token** with the `ads_read` permission. If you do not have one yet, follow [Credentials](#credentials-step-by-step) first (about 10 minutes).
 
 ### Claude Desktop
 
-Edit `claude_desktop_config.json` (Settings > Developer > Edit Config):
+Settings > Developer > **Edit Config** opens `claude_desktop_config.json`. Paste this block, put your token in, save, and restart Claude Desktop.
+
+**Mac** (and Linux):
 
 ```json
 {
   "mcpServers": {
     "meta-ads": {
       "command": "npx",
-      "args": ["-y", "github:Manucliment/climent-meta-ads-mcp"],
+      "args": ["-y", "https://codeload.github.com/Manucliment/climent-meta-ads-mcp/tar.gz/refs/heads/main"],
       "env": {
         "META_ACCESS_TOKEN": "your-system-user-token",
         "META_APP_SECRET": "your-app-secret"
@@ -35,23 +46,67 @@ Edit `claude_desktop_config.json` (Settings > Developer > Edit Config):
 }
 ```
 
-`META_APP_SECRET` is optional (see below). On Windows, if Claude Desktop cannot find `npx`, use `"command": "cmd"` and `"args": ["/c", "npx", "-y", "github:Manucliment/climent-meta-ads-mcp"]`.
+**Windows**: the same block, but started through `cmd /c`. Without it Claude Desktop cannot start `npx` (`spawn npx ENOENT`).
+
+```json
+{
+  "mcpServers": {
+    "meta-ads": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "https://codeload.github.com/Manucliment/climent-meta-ads-mcp/tar.gz/refs/heads/main"],
+      "env": {
+        "META_ACCESS_TOKEN": "your-system-user-token",
+        "META_APP_SECRET": "your-app-secret"
+      }
+    }
+  }
+}
+```
+
+- `META_APP_SECRET` is optional (see below). If you do not use it, delete that line.
+- If the file already lists other MCP servers, add only the `"meta-ads": { ... }` entry inside the existing `"mcpServers"`, separated by a comma.
+- **Mac: if it does not start**, run `which npx` in the Terminal and put the path it prints (for example `/usr/local/bin/npx` or `/opt/homebrew/bin/npx`) in `"command"` instead of `"npx"`. Claude Desktop starts servers with a short `PATH` and may not find `npx` otherwise.
+- The first start downloads the server and its dependencies and can take about 30 seconds; later starts use npm's cache.
 
 ### Claude Code
 
-```bash
-claude mcp add meta-ads -e META_ACCESS_TOKEN=... -- npx -y github:Manucliment/climent-meta-ads-mcp
+One line in the terminal.
+
+Windows (PowerShell):
+
+```powershell
+claude mcp add meta-ads `
+  -e META_ACCESS_TOKEN=... `
+  -- cmd /c npx -y https://codeload.github.com/Manucliment/climent-meta-ads-mcp/tar.gz/refs/heads/main
 ```
 
-To keep the token out of your shell history, put the block above in a project `.mcp.json` and reference an environment variable (`"META_ACCESS_TOKEN": "${META_ACCESS_TOKEN}"`).
+Mac (and Linux):
+
+```bash
+claude mcp add meta-ads \
+  -e META_ACCESS_TOKEN=... \
+  -- npx -y https://codeload.github.com/Manucliment/climent-meta-ads-mcp/tar.gz/refs/heads/main
+```
+
+Add `-e META_APP_SECRET=...` if you use it. To keep the token out of your shell history, put the Claude Desktop block for your system in a project `.mcp.json` instead and reference an environment variable (`"META_ACCESS_TOKEN": "${META_ACCESS_TOKEN}"`).
 
 ### Cursor
 
-`~/.cursor/mcp.json` (global) or `.cursor/mcp.json` (project) takes the same `mcpServers` block as Claude Desktop.
+`~/.cursor/mcp.json` (global) or `.cursor/mcp.json` (project) takes the same `mcpServers` block as Claude Desktop: the Windows one on Windows, the Mac one on Mac.
+
+### ChatGPT
+
+ChatGPT on the web connects only to remote MCP servers over HTTPS, not to one running on your computer. To use it there, run this server over HTTP on a machine you control: see [Self-host over HTTP](#self-host-over-http).
 
 ### Any other MCP client
 
-Run `npx -y github:Manucliment/climent-meta-ads-mcp` as a stdio server with the environment variables below. Or run it over HTTP (next section).
+Run `npx -y https://codeload.github.com/Manucliment/climent-meta-ads-mcp/tar.gz/refs/heads/main` as a stdio server with the environment variables below (on Windows, through `cmd /c`). Or run it over HTTP (next section).
+
+### Try it
+
+Ask your AI: "Which Meta ad accounts can you see?", then "Which campaigns spent the most in the last 7 days, and at what cost per purchase?".
+
+If it does not answer, check your MCP client's log. Claude Desktop writes it to `~/Library/Logs/Claude/` on Mac and `%APPDATA%\Claude\logs\` on Windows (files named `mcp*.log`).
 
 ### Environment variables
 
@@ -59,7 +114,7 @@ Run `npx -y github:Manucliment/climent-meta-ads-mcp` as a stdio server with the 
 |---|---|---|
 | `META_ACCESS_TOKEN` | yes | A system user token (recommended) or a long-lived user token with `ads_read` |
 | `META_APP_SECRET` | no | Your app secret. If set, every call is signed with `appsecret_proof`. Required if your app has "Require App Secret" turned on |
-| `META_GRAPH_API_VERSION` | no | Graph API version to call, as `v<major>.<minor>` (default `v25.0`). Set `v27.0` to opt in to a newer version. Anything else is refused with a clear error |
+| `META_GRAPH_API_VERSION` | no | Graph API version to call, as `v<major>.<minor>` (default `v26.0`). Set `v27.0` to opt in to a newer version. Anything else is refused with a clear error |
 
 The token is sent in the `Authorization` header, never in a URL. The server reads only these variables: no `.env` files, keychains or files on disk.
 
@@ -72,7 +127,7 @@ For remote clients, or to share one server with a team, run the Streamable HTTP 
 ```bash
 export MCP_HTTP_BEARER_TOKEN="$(openssl rand -hex 32)"   # at least 32 characters
 export META_ACCESS_TOKEN=...
-npx -y github:Manucliment/climent-meta-ads-mcp http
+npx -y https://codeload.github.com/Manucliment/climent-meta-ads-mcp/tar.gz/refs/heads/main http
 # MCP endpoint: http://127.0.0.1:3000/mcp
 ```
 
@@ -167,7 +222,7 @@ Notes on Meta data, also returned inside the responses:
 
 - **Read-only.** It cannot pause ads, change budgets, edit audiences or create anything. Ask it and the model will tell you it can't, and how to do it in Ads Manager.
 - One token per server, so one set of ad accounts.
-- Defaults to Marketing API **v25.0**, not the newest, because that is the version proven in production with these exact requests. On 2026-12-04 Meta's [Marketing API changelog](https://developers.facebook.com/docs/marketing-api/marketing-api-changelog) lists v25.0 as available until **23 February 2027** (the Graph API changelog says TBD). Set `META_GRAPH_API_VERSION=v27.0` before then; the next release will move the default.
+- Defaults to Marketing API **v26.0**, not the newest, because that is the version proven in production with these exact requests. Version 0.1.0 defaulted to v25.0, which Meta's [Marketing API changelog](https://developers.facebook.com/docs/marketing-api/marketing-api-changelog) lists as available until **23 February 2027**: if you pinned `META_GRAPH_API_VERSION=v25.0`, move it before then.
 - Large accounts: lists return one page (up to `max_rows`) and say when they are truncated. Very long date ranges on big accounts can hit Meta's "reduce the amount of data" error; shorten the range.
 - This package's own test suite mocks every request; it has not itself been run against the live API. The default API version, the authentication (Authorization header plus `appsecret_proof`) and the fields this server asks for mirror an integration that has called the live Meta API every day in production (as of 2026-12-04). Please report anything that behaves differently.
 

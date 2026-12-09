@@ -7,7 +7,7 @@ export const FAKE_TOKEN = "EAAFakeTokenForTestsOnly0000000000000000";
 export const FAKE_APP_SECRET = "fake-app-secret-for-tests-0000";
 export const FAKE_ENV = Object.freeze({ META_ACCESS_TOKEN: FAKE_TOKEN });
 
-export const BASE = "https://graph.facebook.com/v25.0";
+export const BASE = "https://graph.facebook.com/v26.0";
 
 /**
  * A fetch double that answers by path (without query string). Every call is recorded with its

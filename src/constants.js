@@ -6,16 +6,22 @@ export const PACKAGE_NAME = pkg.name;
 export const PACKAGE_VERSION = pkg.version;
 
 /**
- * Default Meta Graph / Marketing API version: v25.0 (introduced 2026-02-18).
- * Why not the newest: v25.0 is proven in a production integration that calls the live API every day
- * (as of 2026-12-04), with the same auth (Authorization: Bearer + appsecret_proof) and the same fields
- * this server requests. Newer versions exist (v26.0, v27.0): users opt in with META_GRAPH_API_VERSION.
- * Availability of v25.0, checked 2026-12-04: the Marketing API changelog says "February 23, 2027";
- * the Graph API changelog says "TBD". Move the default before that date.
+ * What users pass to `npx -y`: the GitHub tarball of the main branch, served by codeload. Unlike
+ * `github:owner/repo`, it does not need Git on the machine (a clean Windows has none).
+ */
+export const INSTALL_SOURCE = `https://codeload.github.com/Manucliment/${pkg.name}/tar.gz/refs/heads/main`;
+
+/**
+ * Default Meta Graph / Marketing API version: v26.0 (since 0.1.1, 2026-12-09; it was v25.0).
+ * Why not the newest: the production integration this server mirrors (same auth: Authorization: Bearer +
+ * appsecret_proof, and the same fields) moved to v26.0 on 2026-12-09 and calls the live API every day.
+ * v25.0 stops working on 2027-02-23 (Marketing API changelog). Users opt in to v27.0 with
+ * META_GRAPH_API_VERSION. With v26.0 Meta rejects the "Instagram Explore Feed" placement (explore);
+ * this server never sends a placement, it only reads the ones Meta returns in breakdowns.
  * https://developers.facebook.com/docs/graph-api/changelog
  * https://developers.facebook.com/docs/marketing-api/marketing-api-changelog
  */
-export const DEFAULT_META_GRAPH_API_VERSION = "v25.0";
+export const DEFAULT_META_GRAPH_API_VERSION = "v26.0";
 export const API_VERSION_ENV = "META_GRAPH_API_VERSION";
 export const META_GRAPH_API_HOST = "https://graph.facebook.com";
 

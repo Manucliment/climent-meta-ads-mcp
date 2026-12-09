@@ -1,6 +1,6 @@
 {
   "name": "climent-meta-ads-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Free, open-source, read-only MCP server for the Meta (Facebook and Instagram) Marketing API. Runs on your machine with your own token. No telemetry.",
   "license": "Apache-2.0",
   "type": "module",

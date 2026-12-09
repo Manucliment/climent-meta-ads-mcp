@@ -59,11 +59,11 @@ test("appsecret_proof is sent when META_APP_SECRET is set", async () => {
   assert.equal(mock.calls[0].params.appsecret_proof, expected);
 });
 
-test("default Graph API version is v25.0; META_GRAPH_API_VERSION opts in to another one", async () => {
+test("default Graph API version is v26.0; META_GRAPH_API_VERSION opts in to another one", async () => {
   const mock = mockFetch({ "/me/adaccounts": { data: [] } });
   const { client } = await connect({ fetch: mock.fetch });
   await callJson(client, "meta_list_accounts", {});
-  assert.ok(mock.calls[0].url.startsWith("https://graph.facebook.com/v25.0/me/adaccounts?"), mock.calls[0].url);
+  assert.ok(mock.calls[0].url.startsWith("https://graph.facebook.com/v26.0/me/adaccounts?"), mock.calls[0].url);
 
   const mock27 = mockFetch({ "/me/adaccounts": { data: [] } });
   const c27 = await connect({ fetch: mock27.fetch, env: { ...FAKE_ENV, META_GRAPH_API_VERSION: "v27.0" } });

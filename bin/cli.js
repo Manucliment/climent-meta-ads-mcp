@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { readConfig, resolveApiVersion } from "../src/config.js";
-import { DEFAULT_META_GRAPH_API_VERSION, PACKAGE_NAME, PACKAGE_VERSION } from "../src/constants.js";
+import { DEFAULT_META_GRAPH_API_VERSION, INSTALL_SOURCE, PACKAGE_NAME, PACKAGE_VERSION } from "../src/constants.js";
 import { startHttpServer } from "../src/http.js";
 import { redact } from "../src/redact.js";
 import { createServer } from "../src/server.js";
@@ -12,8 +12,11 @@ const log = (/** @type {string} */ msg) => process.stderr.write(`[${PACKAGE_NAME
 const HELP = `${PACKAGE_NAME} ${PACKAGE_VERSION} (Meta Marketing API ${DEFAULT_META_GRAPH_API_VERSION} by default), read-only MCP server
 
 Usage:
-  npx -y github:Manucliment/${PACKAGE_NAME}       Run over stdio (for Claude Desktop, Claude Code, Cursor...)
-  npx -y github:Manucliment/${PACKAGE_NAME} http     Run over Streamable HTTP (needs MCP_HTTP_BEARER_TOKEN)
+  npx -y <source>          Run over stdio (for Claude Desktop, Claude Code, Cursor...)
+  npx -y <source> http     Run over Streamable HTTP (needs MCP_HTTP_BEARER_TOKEN)
+
+  <source> is ${INSTALL_SOURCE}
+  (no Git needed). In an MCP client on Windows, start it as: cmd /c npx -y <source>
 
 Environment:
   META_ACCESS_TOKEN   system user token (or long-lived user token) with ads_read   (required)
