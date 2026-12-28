@@ -12,11 +12,11 @@ const log = (/** @type {string} */ msg) => process.stderr.write(`[${PACKAGE_NAME
 const HELP = `${PACKAGE_NAME} ${PACKAGE_VERSION} (Meta Marketing API ${DEFAULT_META_GRAPH_API_VERSION} by default), read-only MCP server
 
 Usage:
-  npx -y <source>          Run over stdio (for Claude Desktop, Claude Code, Cursor...)
-  npx -y <source> http     Run over Streamable HTTP (needs MCP_HTTP_BEARER_TOKEN)
+  npx -y --allow-remote=root <source>          Run over stdio (for Claude Desktop, Claude Code, Cursor...)
+  npx -y --allow-remote=root <source> http     Run over Streamable HTTP (needs MCP_HTTP_BEARER_TOKEN)
 
   <source> is ${INSTALL_SOURCE}
-  (no Git needed). On Windows, put cmd /c in front: cmd /c npx -y <source>
+  (no Git needed). On Windows, put cmd /c in front: cmd /c npx -y --allow-remote=root <source>
 
 Environment:
   META_ACCESS_TOKEN   system user token (or long-lived user token) with ads_read   (required)

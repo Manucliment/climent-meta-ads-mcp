@@ -36,7 +36,7 @@ Settings > Developer > **Edit Config** opens `claude_desktop_config.json`. Paste
   "mcpServers": {
     "meta-ads": {
       "command": "npx",
-      "args": ["-y", "https://codeload.github.com/Manucliment/climent-meta-ads-mcp/tar.gz/refs/heads/main"],
+      "args": ["-y", "--allow-remote=root", "https://codeload.github.com/Manucliment/climent-meta-ads-mcp/tar.gz/refs/heads/main"],
       "env": {
         "META_ACCESS_TOKEN": "your-system-user-token",
         "META_APP_SECRET": "your-app-secret"
@@ -53,7 +53,7 @@ Settings > Developer > **Edit Config** opens `claude_desktop_config.json`. Paste
   "mcpServers": {
     "meta-ads": {
       "command": "cmd",
-      "args": ["/c", "npx", "-y", "https://codeload.github.com/Manucliment/climent-meta-ads-mcp/tar.gz/refs/heads/main"],
+      "args": ["/c", "npx", "-y", "--allow-remote=root", "https://codeload.github.com/Manucliment/climent-meta-ads-mcp/tar.gz/refs/heads/main"],
       "env": {
         "META_ACCESS_TOKEN": "your-system-user-token",
         "META_APP_SECRET": "your-app-secret"
@@ -66,6 +66,7 @@ Settings > Developer > **Edit Config** opens `claude_desktop_config.json`. Paste
 - `META_APP_SECRET` is optional (see below). If you do not use it, delete that line.
 - If the file already lists other MCP servers, add only the `"meta-ads": { ... }` entry inside the existing `"mcpServers"`, separated by a comma.
 - **Mac: if it does not start**, run `which npx` in the Terminal and put the path it prints (for example `/usr/local/bin/npx` or `/opt/homebrew/bin/npx`) in `"command"` instead of `"npx"`. Claude Desktop starts servers with a short `PATH` and may not find `npx` otherwise.
+- `--allow-remote=root` lets npm 12 install from a link; without it npm 12 stops with `EALLOWREMOTE`. Older versions of npm ignore it.
 - The first start downloads the server and its dependencies and can take about 30 seconds; later starts use npm's cache.
 
 ### Claude Code
@@ -77,7 +78,7 @@ Windows (PowerShell):
 ```powershell
 claude mcp add meta-ads `
   -e META_ACCESS_TOKEN=... `
-  -- cmd /c npx -y https://codeload.github.com/Manucliment/climent-meta-ads-mcp/tar.gz/refs/heads/main
+  -- cmd /c npx -y --allow-remote=root https://codeload.github.com/Manucliment/climent-meta-ads-mcp/tar.gz/refs/heads/main
 ```
 
 Mac (and Linux):
@@ -85,7 +86,7 @@ Mac (and Linux):
 ```bash
 claude mcp add meta-ads \
   -e META_ACCESS_TOKEN=... \
-  -- npx -y https://codeload.github.com/Manucliment/climent-meta-ads-mcp/tar.gz/refs/heads/main
+  -- npx -y --allow-remote=root https://codeload.github.com/Manucliment/climent-meta-ads-mcp/tar.gz/refs/heads/main
 ```
 
 Add `-e META_APP_SECRET=...` if you use it. To keep the token out of your shell history, put the Claude Desktop block for your system in a project `.mcp.json` instead and reference an environment variable (`"META_ACCESS_TOKEN": "${META_ACCESS_TOKEN}"`).
@@ -100,7 +101,7 @@ ChatGPT on the web connects only to remote MCP servers over HTTPS, not to one ru
 
 ### Any other MCP client
 
-Run `npx -y https://codeload.github.com/Manucliment/climent-meta-ads-mcp/tar.gz/refs/heads/main` as a stdio server with the environment variables below (on Windows, through `cmd /c`). Or run it over HTTP (next section).
+Run `npx -y --allow-remote=root https://codeload.github.com/Manucliment/climent-meta-ads-mcp/tar.gz/refs/heads/main` as a stdio server with the environment variables below (on Windows, through `cmd /c`). Or run it over HTTP (next section).
 
 ### Try it
 
@@ -127,7 +128,7 @@ For remote clients, or to share one server with a team, run the Streamable HTTP 
 ```bash
 export MCP_HTTP_BEARER_TOKEN="$(openssl rand -hex 32)"   # at least 32 characters
 export META_ACCESS_TOKEN=...
-npx -y https://codeload.github.com/Manucliment/climent-meta-ads-mcp/tar.gz/refs/heads/main http
+npx -y --allow-remote=root https://codeload.github.com/Manucliment/climent-meta-ads-mcp/tar.gz/refs/heads/main http
 # MCP endpoint: http://127.0.0.1:3000/mcp
 ```
 
