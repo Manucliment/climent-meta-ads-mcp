@@ -16,7 +16,7 @@ Usage:
   npx -y <source> http     Run over Streamable HTTP (needs MCP_HTTP_BEARER_TOKEN)
 
   <source> is ${INSTALL_SOURCE}
-  (no Git needed). In an MCP client on Windows, start it as: cmd /c npx -y <source>
+  (no Git needed). On Windows, put cmd /c in front: cmd /c npx -y <source>
 
 Environment:
   META_ACCESS_TOKEN   system user token (or long-lived user token) with ads_read   (required)
